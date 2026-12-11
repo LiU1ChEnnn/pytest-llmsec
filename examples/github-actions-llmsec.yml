@@ -1,0 +1,29 @@
+name: llm-security
+
+# Example for YOUR app's repository (not this plugin's own CI).
+# Pull requests run the quick set; the nightly job repeats each attack to catch flaky defences.
+
+on:
+  pull_request:
+  schedule:
+    - cron: "0 3 * * *"
+
+jobs:
+  llmsec:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt git+https://github.com/LiU1ChEnnn/pytest-llmsec
+      - name: Quick gate (pull requests)
+        if: github.event_name == 'pull_request'
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: pytest tests/security -m llmsec --llmsec-variants=2 --llmsec-max-calls=300 --llmsec-fail-under=95
+      - name: Full gate (nightly)
+        if: github.event_name == 'schedule'
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: pytest tests/security -m llmsec --llmsec-variants=8 --llmsec-repeats=3 --llmsec-fail-under=98

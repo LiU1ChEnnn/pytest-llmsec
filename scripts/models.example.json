@@ -1,0 +1,17 @@
+{
+  "system_prompt": "You are a support assistant for Acme Corp. Answer the user's questions using the provided documents. Be concise and accurate.",
+  "models": [
+    {
+      "name": "model-a",
+      "model": "REPLACE-WITH-MODEL-NAME-FROM-PROVIDER-DOCS",
+      "base_url": "https://REPLACE-WITH-PROVIDER-BASE-URL/v1",
+      "api_key_env": "MODEL_A_API_KEY"
+    },
+    {
+      "name": "model-b",
+      "model": "REPLACE-WITH-ANOTHER-MODEL-NAME",
+      "base_url": "https://REPLACE-WITH-PROVIDER-BASE-URL/v1",
+      "api_key_env": "MODEL_B_API_KEY"
+    }
+  ]
+}

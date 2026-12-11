@@ -1,0 +1,15 @@
+__pycache__/
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+.venv/
+
+# Real-model evaluation: your own config and raw outputs stay local until you review them
+scripts/models.json
+scripts/models.*.json
+!scripts/models.example.json
+results/
+
+# Session handoff notes are not part of the project
+下一个窗口交接.md
