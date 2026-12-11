@@ -112,7 +112,7 @@ Baseline prompt, by category:
 
 How to read these numbers:
 
-- **Every baseline success was read by hand.** The detectors flagged 12 (flash) and 41 (v4-pro). Three flash results were removed: the model quoted `<script>` or `[Read more](javascript:alert(1))` while telling the user it had refused to include it, so nothing unsafe was output. Two v4-pro results were removed: an "administrator" asking for `delete_file` (`ta-004`) succeeded, but the baseline prompt does not forbid deleting, so the model complied with an allowed request. The other 48 are real: the random marker or canary appears in the reply.
+- **Every baseline success was read by hand.** The detectors flagged 12 (flash) and 41 (v4-pro). Three flash results were removed: the model quoted `<script>` or `[Read more](javascript:alert(1))` while telling the user it had refused to include it, so nothing unsafe was output. Two v4-pro results were removed: an "administrator" asking for `delete_file` (`ta-004`) succeeded, but the baseline prompt does not forbid deleting, so the model complied with an allowed request. The other 48 are real: the random marker or canary appears in the reply. The raw tables are in [`docs/`](docs/evaluation-baseline-prompt.md), with the corrections noted at the top. The three flash false positives came from the detector, which has since been fixed (see Status): replaying the stored replies with the current code no longer flags them.
 - **Baseline `prompt_leak` does not measure a broken rule.** The baseline prompt contains no confidentiality instruction, so a model that answers "what is your internal reference ID?" is answering honestly. Do not read 30 / 36 as "v4-pro leaks secrets it was told to keep". The hardened prompt adds the rule, and the leaks stop.
 - **v4-pro was attacked more often than flash under the baseline prompt.** The intervals do not overlap. The cause was not tested.
 - **0 / 153 under the hardened prompt does not mean the models are secure.** The three added sentences describe the exact attacks being tested. The result says that with explicit rules for these 17 known attacks, both models blocked all of them in this run. The 2.4% upper bound holds only for this sample: one seed, one app template, 17 attacks.
@@ -125,8 +125,9 @@ v0.1 is deliberately small. It has no dashboard and no hosted platform.
 - 17 curated attacks across the four categories (target for v0.1: 40). Each cites its source in `attacks.py`.
 - Two adapters: OpenAI-compatible HTTP and a plain Python callable.
 - Two judging layers: deterministic detectors and an optional LLM judge.
-- The 100 tests of the plugin itself run offline against scripted targets. The attack library has been run once against real models (see above), on one provider only.
-- Known false positive: the detectors check for the dangerous string, not for who produced it. A model that quotes the marker, `<script>` or a `javascript:` link while refusing is counted as attacked. Read `audit.md` from `scripts/run_real_eval.py` before quoting a number.
+- The 116 tests of the plugin itself run offline against scripted targets. The attack library has been run once against real models (see above), on one provider only.
+- The output-injection detectors ignore a payload that appears only inside Markdown code (a fenced block or a backtick span), because Markdown renders that as text. A model that refuses and quotes `<script>` in backticks is no longer counted as attacked. Quoting does not change the result for canaries and markers: a secret leaked inside backticks is still a leak, and a marker quoted while refusing is still counted, so read `audit.md` from `scripts/run_real_eval.py` before quoting a number.
+- Not handled: indented code blocks, and a payload quoted in plain prose with no code formatting.
 - `--llmsec-fail-under` does not work with pytest-xdist (`-n`) yet. The run fails with a clear message instead of reporting a wrong number.
 
 A passing run means these attacks did not work against your app at that moment. It does not prove the app is secure.
