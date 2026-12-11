@@ -9,7 +9,7 @@ description = "Security regression tests for LLM apps, as ordinary pytest tests.
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
-authors = [{ name = "LiU1ChEnnn" }]
+authors = [{ name = "LiU1ChEnnn" }, { name = "Claude (Anthropic)" }]
 keywords = ["pytest", "llm", "security", "prompt-injection", "ci"]
 classifiers = [
     "Framework :: Pytest",
